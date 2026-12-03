@@ -501,14 +501,14 @@ BALLADUR;Jean;11/05/1924;07h45;Smyrne;;Turquie;38.42N;27.15E;Didier Geslain;Euro
 BALLADUR;Edouard;02/05/1929;12h00;Smyrne;;Turquie;38.42N;27.17E;Patrice Petitallot;Europe/Istanbul
 BALLAND;Hervé;07/01/1964;14h00;Champagnole;39;France;46.74N;5.91E;Patrice Petitallot;Europe/Paris
 BALLAND;André;23/03/1925;17h30;Paris 16;75;France;48.87N;2.28E;Didier Geslain;Europe/Paris
-BALLAND;Jean;26/07/1924;23h00;Bué (près de Sancerre;18;France ;47.33N;2.83E;Patrice Petitallot;Europe/Paris
+BALLAND;Jean;26/07/1924;23h00;Bué (près de Sancerre);18;France ;47.33N;2.83E;Patrice Petitallot;Europe/Paris
 BALLANGER;Robert;02/11/1912;21h00;Nantes;44;France;47.22N;1.55W;Patrice Petitallot;Europe/Paris
 BALLANGER;Felicia;12/06/1971;03h00;La Roche-sur-Yon;85;France;46.67N;1.42W;Patrice Petitallot;Europe/Paris
 BALMAIN;Pierre;18/05/1914;08h15;Saint-Jean-de-Maurienne;73;France;45.28N;6.35E;Didier Geslain;Europe/Paris
 BALOUD;Alexandre;21/11/1940;07h15;Neuilly-sur-Seine;92;France;48.88N;2.27E;Patrice Petitallot;Europe/Paris
 BALTHUS;;29/02/1908;13h00;Paris;75;France;48.83N;2.33E;Patrice Petitallot;Europe/Paris
 BAMBUCK;Roger;22/11/1945;01h15;Pointe-à-Pitre;Guadeloupe;France;16.25N;61.53W;Patrice Petitallot;America/Guadeloupe
-BANBOU;;01/03/1959;01h00;Villeneuve sur Lot (;;France;44.4N;0.7E;Françoise Hardy;Europe/Paris
+BANBOU;;01/03/1959;01h00;Villeneuve sur Lot;;France;44.4N;0.7E;Françoise Hardy;Europe/Paris
 BANDERAS;Antonio;10/08/1960;21h00;Malaga;;Espagne;36.72N;4.42W;Internet;Europe/Madrid
 BANKS;Ernie;30/01/1931;04h00;Dallas;Texas;USA;32.78N;96.82W;Michel Gauquelin;America/Chicago
 BANNWARTH;Gérard;04/06/1908;04h30;Steinbrunn le Haut;68;France;47.66N;7.35E;Didier Geslain;Europe/Paris
@@ -4292,7 +4292,7 @@ GRECO;Juliette;07/02/1927;21h00;Montpellier;34;France;43.62N;3.87E;Patrice Petit
 GREDER;Henri Etienne André;30/11/1930;00h45;Nancy;54;France;48.7N;6.2E;Etat civil;Europe/Paris
 GREEN;Julien;06/09/1900;22h00;Paris 17;75 ;France;48.88N;2.3E;Patrice Petitallot;Europe/Paris
 Green;Eva; 06/07/1980;10h35;Paris;;France;48.86N;2.35E;Etat civil;Europe/Paris
-GREENE;Joe;25/09/1946;05h00;Temple (TX),;Oklahoma;USA;34.27N;98.23W;Michel Gauquelin;America/Chicago
+GREENE;Joe;25/09/1946;05h00;Temple (TX);Oklahoma;USA;34.27N;98.23W;Michel Gauquelin;America/Chicago
 GREG;;05/05/1931;21h00;Ixelles;;Belgique;50.82N;4.37E;Patrice Petitallot;Europe/Brussels
 GREGOIRE;Menie;15/08/1919;16h30;Cholet;49;France;47.07N;0.88W;Patrice Petitallot;Europe/Paris
 GREGOIRE;Jean-Albert;07/07/1899;04h00;Paris 17;75;France;48.88N;2.3E;Patrice Petitallot;Europe/Paris
@@ -4494,7 +4494,7 @@ HARVEY;Charles;22/06/1940;09h16;Little Bookham;Surrey;Angleterre;51.27N;0.38W;D�
 HASCOET;Guy;29/02/1960;07h25;Le Mans;72;France;48.02N;0E;Didier Geslain;Europe/Paris
 HASQUIN;Hervé;31/12/1942;01h50;Charleroi;;Belgique;50.42N;4.43E;Didier Geslain;Europe/Brussels
 HASSE;Geneviève;24/01/1923;20h10;Vannes;56;France;47.65N;2.75W;Patrice Petitallot;Europe/Paris
-HASSELHOFF;David;21/07/1952;06h20;Baltimore Corner (MD;Maryland;USA;39.28N;76.6W;Internet;America/New_York
+HASSELHOFF;David;21/07/1952;06h20;Baltimore Corner;Maryland;USA;39.28N;76.6W;Internet;America/New_York
 HAUBEN;Jean Paul;19/01/1958;01h00;Rocourt;;Belgique;50.68N;5.55E;Jany Bessière;Europe/Brussels
 Hauchard;Arnaud;15/11/1971;20h02;Rouen;;France;49.27N;1.06E;Etat civil;Europe/Paris
 HAURE;Jean-Paul;05/09/1968;10h00;Monein;64;France;43.32N;0.57W;Etat civil;Europe/Paris
@@ -4846,7 +4846,7 @@ JORDANA;Camélia;15/09/1992;10h10;Toulon;83;France;43.12N;5.93E;Marc Brun;Europe
 JORDY;;14/01/1988;05h30;Saint Germain en Laye;78;France;48.88N;2.07E;Patrice Petitallot;Europe/Paris
 JOSEPH Ier DE HABSBOURG;;26/07/1678;02h00;Vienne;;Autriche;48.21N;16.37E;Wilhelm Knappich;Europe/Vienna
 JOSEPH II;;13/03/1741;02h00;Vienne;;Autriche;48.21N;16.37E;Wilhelm Knappich;Europe/Vienna
-JOSEPHINE-CHARLOTTE;;11/10/1927;07h50;BRUXELLES (BRUSSEL);;Belgique;50.83N;4.35E;Patrice Petitallot;Europe/Brussels
+JOSEPHINE-CHARLOTTE;;11/10/1927;07h50;BRUXELLES;;Belgique;50.83N;4.35E;Patrice Petitallot;Europe/Brussels
 JOSPIN;Sylviane;04/05/1945;07h00;Nades;3;France;46.57N;3.33E;Didier Geslain;Europe/Paris
 JOSPIN;Lionel;12/07/1937;23h10;Meudon;92;France;48.82N;2.22E;Patrice Petitallot;Europe/Paris
 JOSSELIN;Charles;31/03/1938;03h30;Pleslin-Trigavou;22;France;48.53N;2.05W;Patrice Petitallot;Europe/Paris
@@ -4960,7 +4960,7 @@ KERCHBRON;Jean;24/06/1924;01h00;Paris 13;75;France;48.87N;2.33E;Patrice Petitall
 KERHOAS;Lieutenant-colonel;21/11/1910;16h30;Lessay;50;France;49.22N;1.53W;Etat civil;Europe/Paris
 KERIK;Bernard B.;04/09/1955;04h00;Newark;New Jersey;USA;40.73N;74.17W;Autobiographie;America/New_York
 KERR;Deborah;30/09/1921;07h40;Helensburgh;Ecosse;Royaume-Uni;56.02N;4.72W;Lois Rodden;Europe/London
-KERRIGAN;Nancy;13/10/1969;17h17;Woburn (Ma);Massachusetts;USA;42.48N;71.15W;Lois Rodden;America/New_York
+KERRIGAN;Nancy;13/10/1969;17h17;Woburn;Massachusetts;USA;42.48N;71.15W;Lois Rodden;America/New_York
 KERRY;John Forbes;11/12/1943;08h03;Denver;Colorado;USA;39.73N;104.98W;Famille;America/Denver
 KERVIEL;Jérôme;11/01/1977;16h20;Pont-L'Abbé;29;France;47.87N;4.23W;Didier Geslain;Europe/Paris
 KESSLER;Denis;25/03/1952;08h00;Mulhouse;68;France;47.75N;7.33E;Didier Geslain;Europe/Paris
@@ -5958,7 +5958,7 @@ Mc GREGOR;Ewan;31/03/1971;20h10;Perthshire;;Ecosse;56.38N;3.42W;Internet;Europe/
 Mc LACHLAN;Lucille;05/11/1965;15h45;Dundee;;Ecosse;56.45N;2.97W;Internet;Europe/London
 MC QUEEN;Steve;24/03/1930;12h15;Indianapolis;Indiana;USA;39.75N;86.17W;Jacques de Lescaut;America/Indiana/Indianapolis
 MC SOLAAR;Claude;05/03/1969;23h05;Dakar;;Sénégal;14.63N;17.45W;Didier Geslain;Africa/Dakar
-MCADOO;Bob;25/09/1951;19h38;Greensboro (NC),;Caroline du Nord;USA;36.07N;79.79W;Michel Gauquelin;America/New_York
+MCADOO;Bob;25/09/1951;19h38;Greensboro (NC);Caroline du Nord;USA;36.07N;79.79W;Michel Gauquelin;America/New_York
 MCCAIN;John Sidney;29/08/1936;18h25;Colon;;Panama;9.35N;79.9W;Etat civil;America/Panama
 MECHALI;François;21/05/1950;12h00;Alger;;Algérie;36.83N;3.07E;Didier Geslain;Africa/Algiers
 MEDECIN;Jacques;05/05/1928;04h00;Nice;6;France;43.7N;7.25E;Didier Geslain;Europe/Paris
@@ -7045,7 +7045,7 @@ RAPHAEL;;05/04/1483;21h30;Urbino;;Italie;43.73N;12.64E;Etat civil;Europe/Rome
 RAPP;Bernard;17/02/1945;08h00;Paris 15;75;France;48.87N;2.33E;Patrice Petitallot;Europe/Paris
 RAPPENEAU;Jean-Paul;18/03/1906;21h00;Auxerre;89;France;47.8N;3.57E;Patrice Petitallot;Europe/Paris
 RAPSAT;Pierre;28/05/1948;23h45;Ixelles;;Belgique;50.83N;4.37E;Etat civil;Europe/Brussels
-RAQUIL;Marc;02/04/1977;18h40;Créteil (Val de Marn;94;France;48.78N;2.45E;Didier Geslain;Europe/Paris
+RAQUIL;Marc;02/04/1977;18h40;Créteil (Val de Marn);94;France;48.78N;2.45E;Didier Geslain;Europe/Paris
 RASPOUTINE;Grigori;17/06/1872;20h00;Pokrovskoe;;Russie;47.4N;38.9E;DN Khaldea;Europe/Moscow
 RASSINIER;Paul;18/03/1906;21h00;Bermont;90;France;47.6N;6.87E;Patrice Petitallot;Europe/Paris
 RATISBONNE;Alphonse;01/05/1814;02h00;Strasbourg;67;France;48.57N;7.77E;Didier Geslain;Europe/Paris
@@ -7397,7 +7397,7 @@ ROUXEL;Thomas;26/11/1982;12h10;Saint Brieuc;22;France;48.52N;2.75W;Marc Brun;Eur
 ROUXEL;Jacques;26/02/1931;20h20;Cherbourg;50;France;49.63N;1.6W;Didier Geslain;Europe/Paris
 ROVERE;Gilbert;29/08/1939;23h50;Toulon;83;France;43.12N;5.93E;Didier Geslain;Europe/Paris
 ROWLING;J. K.;31/07/1965;21h10;Yate;;Angleterre;51.53N;3.42W;Lois Rodden;Europe/London
-ROY;Jules;22/10/1907;18h20;Rovigo (= Bougara);;Algérie;36.53N;2.98E;L’Astrologue — revue;Africa/Algiers
+ROY;Jules;22/10/1907;18h20;Rovigo (Bougara);;Algérie;36.53N;2.98E;L’Astrologue — revue;Africa/Algiers
 ROY;Claude;28/08/1915;04h20;Paris 8;75;France;48.87N;2.33E;Patrice Petitallot;Europe/Paris
 ROY;Patrick;17/04/1952;00h45;Niort;79;France;46.32N;0.45W;FDAF;Europe/Paris
 ROYAL;Ségolène;22/09/1953;16h10;Dakar;;Sénégal;14.63N;17.5W;Didier Geslain;Africa/Dakar
@@ -7687,7 +7687,7 @@ SMAIN;;03/01/1958;22h00;Constantine;;Algérie;36.42N;6.7E;Astralis;Africa/Algier
 SMETANINE;David;21/10/1974;12h45;Grenoble;38;France ;45.18N;5.72E;Etat civil;Europe/Paris
 SMITH;Robert;20/04/1959;11h55;Blackpool;;Angleterre;53.82N;4.05W;Astrothème;Europe/London
 SMITH;Patti;30/12/1946;06h01;Chicago;Illinois;USA;41.83N;87.65W;Jacques de Lescaut;America/Chicago
-SMITH;Red;25/09/1905;06H15;Green Bay (WI),;Wisconsin;USA;44.58N;87.77W;Inconnue;America/Chicago
+SMITH;Red;25/09/1905;06H15;Green Bay (WI);Wisconsin;USA;44.58N;87.77W;Inconnue;America/Chicago
 SMITH;Ian Douglas;08/04/1919;21h00;Selukwe;;Zimbabwe;19.67S;29.98E;Grazia Bordoni;Africa/Harare
 SMOLDERS;Anja;02/06/1973;07h30;Duffel;;Belgique;51.08N;4.5E;Infosophia;Europe/Brussels
 SOAVI;Sylvestre Louise;20/01/1892;23h00;Paris 1;75;France;48.88N;2.33E;Didier Geslain;Europe/Paris
@@ -7791,7 +7791,7 @@ SURET-CANALE;Jean Jules Victor;27/04/1921;11h00;Paris 1;75;France;48.88N;2.33E;E
 SUVIGNY;Germaine;27/11/1890;13h00;Paris 10;75;France;48.88N;2.3E;Didier Geslain;Europe/Paris
 SWANSON;Gloria;27/03/1899;00h20;Chicago;Illinois;USA;41.83N;87.75W;Infosophia;America/Chicago
 SWAYZE;Patrick;18/08/1952;08h10;Houston Heights;Texas;USA;29.75N;95.37W;Internet;America/Chicago
-SWIFT;Taylor Alison;13/12/1989;08h36;Wyomissing, Brampton Civic Hospital (Reading);Pennsylvanie;USA;40.32N;75.95W;Astrothème;America/New_York
+SWIFT;Taylor Alison;13/12/1989;08h36;Wyomissing;Pennsylvanie;USA;40.32N;75.95W;Astrothème;America/New_York
 SY;Omar;20/01/1978;00h35;Trappes;78;France;48.77N;2.02E;Marc Brun;Europe/Paris
 Sylla;Ahmed;10/03/1990;19h00;Nantes;;France;47.21N;1.55W;Etat civil;Europe/Paris
 SYLVESTRE;Jean-Marc;29/10/1946;05h30;Alençon;61;France;48.43N;0.08E;Didier Geslain;Europe/Paris
@@ -8081,7 +8081,7 @@ VAN BELLE;Maurice;27/05/1893;09h30;Dunkerque;;France;51.03N;2.35E;Zodiac;Europe/
 VAN CAUWELAERT;Didier;29/07/1960;21h20;Nice;6;France;43.72N;7.28E;André Barbault;Europe/Paris
 VAN CAUWELAERT;Didier;29/07/1960;21h20;NICE;;France ;43.7N;7.25E;Didier Geslain;Europe/Paris
 VAN CAUWENBERGHE;Jean-Claude;28/04/1944;00h25;Charleroi;;Belgique;50.42N;4.43E;Etat civil;Europe/Brussels
-VAN CLEEF;Lee;09/01/1925;05h00;Somerville (New Jers;New Jersey;USA;40.05N;74.63W;Etat civil;America/New_York
+VAN CLEEF;Lee;09/01/1925;05h00;Somerville;New Jersey;USA;40.05N;74.63W;Etat civil;America/New_York
 VAN COPPERNOLLE;Willy;09/08/1943;05h00;Gand;;Belgique;51.03N;3.75E;Patrice Petitallot;Europe/Brussels
 VAN COPPERNOLLE;Willy;09/08/1943;05h00;Gand;;Belgique;51.03N;3.75E;Patrice Petitallot;Europe/Brussels
 VAN DAM;José;28/08/1940;13h40;Ixelles;;Belgique;50.83N;4.35E;Infosophia;Europe/Brussels
@@ -8099,7 +8099,7 @@ VAN DER MEERSCH;Maxence;04/05/1907;04h00;Roubaix;59;France;50.73N;3.17E;Patrice 
 VAN DONGEN;Cornelis dit Kees;21/01/1877;18h00;Delfshaven;Rotterdam;Pays-Bas;51.92N;4.48E;Didier Geslain;Europe/Amsterdam
 VAN DORMAEL;Jaco;09/02/1957;19h40;Ixelles;;Belgique;50.82N;4.37E;Patrice Petitallot;Europe/Brussels
 VAN DORMAEL;Jacques;09/02/1957;19h40;Ixelles;;Belgique;50.83N;4.37E;André Dekoster;Europe/Brussels
-VAN EERSEL;Patrice;30/01/1949;18h55;SThe Astrology Foundation Ink. (AFI);;Maroc;32.33N;9.25W;Arielle Aumont;Africa/Casablanca
+VAN EERSEL;Patrice;30/01/1949;18h55;SAFI;;Maroc;32.33N;9.25W;Arielle Aumont;Africa/Casablanca
 VAN ESLANDE;Renaat;21/01/1916;07h00;Boekhoute;;Belgique;51.25N;3.7E;Jacques de Lescaut;Europe/Brussels
 VAN GELOVEN;Christian;18/04/1945;01h30;Eindhoven;;Pays-Bas;51.43N;5.5E;Patrice Petitallot;Europe/Amsterdam
 VAN GOGH;Vincent;30/03/1853;11h00;Groot Zundert;;Pays-bas;51.47N;4.67E;Etat civil;Europe/Amsterdam
