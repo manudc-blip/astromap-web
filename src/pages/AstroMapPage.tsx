@@ -687,6 +687,53 @@ function keepOnlyActiveTabCache(
   return prev;
 }
 
+// À l'écran uniquement : remplacer les images bitmap des 12 maisons
+// par du texte SVG natif, sans toucher au SVG conservé pour les exports.
+function renderDomitudeHouseLabels(svg: string): string {
+  const romans = [
+    "I", "II", "III", "IV", "V", "VI",
+    "VII", "VIII", "IX", "X", "XI", "XII",
+  ];
+
+  return svg.replace(/<image\b[^>]*\/>/gi, (tag) => {
+    const href = tag.match(/\s(?:xlink:)?href\s*=\s*(["'])([^"']+)\1/i)?.[2];
+    if (!href) return tag;
+
+    // Accepter uniquement les chemins des maisons générés par AstroMap.
+    let path: string;
+    try {
+      path = decodeURIComponent(new URL(href, "https://astromap-web.vercel.app").pathname);
+    } catch {
+      return tag;
+    }
+    const house = path.match(/^\/(?:glyphes-v1|glyphes)\/Maisons\/Maison (1[0-2]|[1-9])\.svg$/);
+    if (!house || /\stransform\s*=/i.test(tag)) return tag;
+
+    const numericAttr = (name: string) => {
+      const match = tag.match(
+        new RegExp(`\\s${name}\\s*=\\s*(["'])([^"']+)\\1`, "i")
+      );
+      return match ? Number(match[2]) : NaN;
+    };
+    const x = numericAttr("x");
+    const y = numericAttr("y");
+    const width = numericAttr("width");
+    const height = numericAttr("height");
+    if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+      return tag;
+    }
+
+    const fontSize = Math.min(width, height) * 0.53;
+    return (
+      `<text x="${(x + width / 2).toFixed(2)}" y="${(y + height / 2).toFixed(2)}" ` +
+      `font-family="Segoe UI, Arial, sans-serif" font-size="${fontSize.toFixed(2)}" ` +
+      `font-weight="400" fill="#4A4A4A" text-anchor="middle" dominant-baseline="central">` +
+      `${romans[Number(house[1]) - 1]}</text>`
+    );
+  });
+}
+
+
 function readSvgPlanetPositions(host: HTMLDivElement) {
   const positions = new Map<string, SvgPlanetPosition>();
 
@@ -1905,7 +1952,8 @@ if (!current || activeTab === "interpretation") {
 
 
   const currentContent = useMemo(() => {
-    const raw = cache[activeTab] || "";
+    const cachedSvg = cache[activeTab] || "";
+    const raw = activeTab === "domitude" ? renderDomitudeHouseLabels(cachedSvg) : cachedSvg;
     const owner = currentThemeOwnerTitle.trim();
 
     if (!owner) return raw;
