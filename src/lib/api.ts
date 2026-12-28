@@ -37,6 +37,151 @@ export type ThemeInteractivePayload = Pick<ThemeFullPayload, "data" | "ecliptic_
 
 const API_BASE = (import.meta.env.VITE_ASTROMAP_API_BASE || "http://localhost:8000").replace(/\/+$/, "");
 
+// Les glyphes statiques sont des copies exactes des originaux de l’API.
+// Dossier versionné : ne pas modifier ses fichiers sans changer de version.
+const REMOTE_GLYPH_ROOT = "https://astromap-api-production.up.railway.app/glyphes";
+const LOCAL_GLYPH_DIRECTORY = "/glyphes-v1";
+const LOCAL_GLYPH_FILES = new Set<string>([
+  "Aspects/Carré.svg",
+  "Aspects/Conjonction.svg",
+  "Aspects/Opposition.svg",
+  "Aspects/Sextile.svg",
+  "Aspects/Trigone.svg",
+  "Axes/AS.svg",
+  "Axes/DS.svg",
+  "Axes/FC.svg",
+  "Axes/IC.svg",
+  "Axes/MC.svg",
+  "Maisons/Maison 1.svg",
+  "Maisons/Maison 10.svg",
+  "Maisons/Maison 11.svg",
+  "Maisons/Maison 12.svg",
+  "Maisons/Maison 2.svg",
+  "Maisons/Maison 3.svg",
+  "Maisons/Maison 4.svg",
+  "Maisons/Maison 5.svg",
+  "Maisons/Maison 6.svg",
+  "Maisons/Maison 7.svg",
+  "Maisons/Maison 8.svg",
+  "Maisons/Maison 9.svg",
+  "Planetes/Jupiter.svg",
+  "Planetes/Jupiter_blanc.svg",
+  "Planetes/Jupiter_noir.svg",
+  "Planetes/Jupiter_transit.svg",
+  "Planetes/Lune.svg",
+  "Planetes/Lune_blanc.svg",
+  "Planetes/Lune_noir.svg",
+  "Planetes/Lune_transit.svg",
+  "Planetes/Mars.svg",
+  "Planetes/Mars_blanc.svg",
+  "Planetes/Mars_noir.svg",
+  "Planetes/Mars_transit.svg",
+  "Planetes/Mercure.svg",
+  "Planetes/Mercure_blanc.svg",
+  "Planetes/Mercure_noir.svg",
+  "Planetes/Mercure_transit.svg",
+  "Planetes/Neptune.svg",
+  "Planetes/Neptune_blanc.svg",
+  "Planetes/Neptune_noir.svg",
+  "Planetes/Neptune_transit.svg",
+  "Planetes/Pluton.svg",
+  "Planetes/Pluton_blanc.svg",
+  "Planetes/Pluton_noir.svg",
+  "Planetes/Pluton_transit.svg",
+  "Planetes/Saturne.svg",
+  "Planetes/Saturne_blanc.svg",
+  "Planetes/Saturne_noir.svg",
+  "Planetes/Saturne_transit.svg",
+  "Planetes/Soleil.svg",
+  "Planetes/Soleil_blanc.svg",
+  "Planetes/Soleil_noir.svg",
+  "Planetes/Soleil_transit.svg",
+  "Planetes/Uranus.svg",
+  "Planetes/Uranus_blanc.svg",
+  "Planetes/Uranus_noir.svg",
+  "Planetes/Uranus_transit.svg",
+  "Planetes/Venus.svg",
+  "Planetes/Venus_blanc.svg",
+  "Planetes/Venus_noir.svg",
+  "Planetes/Venus_transit.svg",
+  "Signes/Balance.svg",
+  "Signes/Bélier.svg",
+  "Signes/Cancer.svg",
+  "Signes/Capricorne.svg",
+  "Signes/Gémeaux.svg",
+  "Signes/Lion.svg",
+  "Signes/Poissons.svg",
+  "Signes/Sagittaire.svg",
+  "Signes/Scorpion.svg",
+  "Signes/Taureau.svg",
+  "Signes/Verseau.svg",
+  "Signes/Vierge.svg",
+  "Signes_domitude/Balance.svg",
+  "Signes_domitude/Bélier.svg",
+  "Signes_domitude/Cancer.svg",
+  "Signes_domitude/Capricorne.svg",
+  "Signes_domitude/Gémeaux.svg",
+  "Signes_domitude/Lion.svg",
+  "Signes_domitude/Poissons.svg",
+  "Signes_domitude/Sagittaire.svg",
+  "Signes_domitude/Scorpion.svg",
+  "Signes_domitude/Taureau.svg",
+  "Signes_domitude/Verseau.svg",
+  "Signes_domitude/Vierge.svg",
+]);
+
+function localGlyphRoot(): string | null {
+  return typeof window === "undefined"
+    ? null
+    : `${window.location.origin}${LOCAL_GLYPH_DIRECTORY}`;
+}
+
+function localizeGlyphHref(href: string): string {
+  const localRoot = localGlyphRoot();
+  if (!localRoot) return href;
+
+  const remoteRoot = [REMOTE_GLYPH_ROOT, `${API_BASE}/glyphes`].find(
+    (root) => href.startsWith(`${root}/`)
+  );
+  if (!remoteRoot) return href;
+
+  try {
+    const file = decodeURIComponent(href.slice(remoteRoot.length + 1));
+    // Les glyphes inconnus conservent leur URL d’origine.
+    if (!LOCAL_GLYPH_FILES.has(file)) return href;
+    return `${localRoot}/${file.split("/").map(encodeURIComponent).join("/")}`;
+  } catch {
+    return href;
+  }
+}
+
+function localizeSvgGlyphs(svg: string): string {
+  // Limiter la substitution aux attributs href des images SVG.
+  return svg.replace(
+    /(<image\b[^>]*?\s(?:xlink:)?href\s*=\s*)(["'])([^"']+)\2/gi,
+    (_match, prefix: string, quote: string, href: string) =>
+      `${prefix}${quote}${localizeGlyphHref(href)}${quote}`
+  );
+}
+
+function localizeLayoutGlyphs(layout: EclipticLayoutPayload): EclipticLayoutPayload {
+  if (!layout?.ok) return layout;
+  const localize = (item: Record<string, any>) =>
+    typeof item.href === "string"
+      ? { ...item, href: localizeGlyphHref(item.href) }
+      : item;
+
+  return {
+    ...layout,
+    asset_base_url: localGlyphRoot() ?? layout.asset_base_url,
+    planets: layout.planets.map(localize),
+    signs: layout.signs.map(localize),
+    axes: Object.fromEntries(
+      Object.entries(layout.axes).map(([name, axis]) => [name, localize(axis)])
+    ),
+  };
+}
+
 const apiMemoryCache = new Map<string, Promise<string>>();
 
 function isCacheableApiCall(path: string, init?: RequestInit) {
@@ -253,24 +398,33 @@ export async function getThemeJson(payload: ThemeRequestPayload) {
 }
 
 export async function getThemeInteractive(payload: ThemeRequestPayload) {
-  return apiJson<ThemeInteractivePayload>("/theme/interactive", {
+  const result = await apiJson<ThemeInteractivePayload>("/theme/interactive", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  return { ...result, ecliptic_layout: localizeLayoutGlyphs(result.ecliptic_layout) };
 }
 
 export async function getThemeFull(payload: ThemeRequestPayload) {
-  return apiJson<ThemeFullPayload>("/theme/full", {
+  const result = await apiJson<ThemeFullPayload>("/theme/full", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  return {
+    ...result,
+    ecliptic_layout: localizeLayoutGlyphs(result.ecliptic_layout),
+    domitude_svg: localizeSvgGlyphs(result.domitude_svg),
+    ret_svg: localizeSvgGlyphs(result.ret_svg),
+    aspects_svg: localizeSvgGlyphs(result.aspects_svg),
+  };
 }
 
 export async function getEclipticLayout(payload: ThemeRequestPayload) {
-  return apiJson<EclipticLayoutPayload>("/theme/ecliptic-layout", {
+  const layout = await apiJson<EclipticLayoutPayload>("/theme/ecliptic-layout", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  return localizeLayoutGlyphs(layout);
 }
 
 export async function getTransitsJson(payload: TransitsRequestPayload) {
@@ -288,10 +442,11 @@ export async function getSvgForTab(tab: Exclude<TabKey, "interpretation" | "tran
     aspects: "/aspects/svg",
   };
 
-  return apiText(pathByTab[tab], {
+  const svg = await apiText(pathByTab[tab], {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  return localizeSvgGlyphs(svg);
 }
 
 export async function getInterpretationHtml(payload: ThemeRequestPayload) {
@@ -302,8 +457,9 @@ export async function getInterpretationHtml(payload: ThemeRequestPayload) {
 }
 
 export async function getTransitsSvg(payload: TransitsRequestPayload) {
-  return apiText("/transits/svg", {
+  const svg = await apiText("/transits/svg", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  return localizeSvgGlyphs(svg);
 }
