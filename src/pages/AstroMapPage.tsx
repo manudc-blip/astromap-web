@@ -34,6 +34,7 @@ import {
 } from "../lib/datetime";
 import {
   getThemeJson,
+  getThemeInteractive,
   getThemeFull,
   getTransitsJson,
   getSvgForTab,
@@ -811,6 +812,7 @@ function AstroMapLoader({ isEn }: { isEn: boolean }) {
   const citySelectionRef = useRef(false);
   const immediateAutoCalcRef = useRef(false);
   const computeSeqRef = useRef(0);
+  const tabDataRevisionRef = useRef(0);
   const autoComputeRunningRef = useRef(false);
   const pendingAutoComputeFormRef = useRef<AstroFormState | null>(null);
   const visualUpdateTimerRef = useRef<number | null>(null);
@@ -1269,10 +1271,14 @@ const mapped: CitySuggestion[] = results
   ) => {
     if (!force && cache[tab]) return;
 
+    // Ignorer un chargement d’onglet devenu obsolète après un nouveau thème.
+    const revision = tabDataRevisionRef.current;
+
     const themeReq = buildThemeRequestPayload(currentForm);
 
     if (tab === "interpretation") {
       const html = await getInterpretationHtml(themeReq);
+      if (revision !== tabDataRevisionRef.current) return;
       setCache((prev) => ({ ...prev, interpretation: html }));
       return;
     }
@@ -1284,6 +1290,7 @@ if (tab === "transits") {
     getTransitsSvg(transitReq),
     getTransitsJson(transitReq),
   ]);
+  if (revision !== tabDataRevisionRef.current) return;
 
   const root = (json as any)?.data ?? (json as any);
   const transitPart = root?.transit ?? root;
@@ -1296,6 +1303,7 @@ if (tab === "transits") {
 
 if (tab === "ecliptic") {
   const layout = await getEclipticLayout(themeReq);
+  if (revision !== tabDataRevisionRef.current) return;
 
   setEclipticLayout(layout);
 
@@ -1312,6 +1320,7 @@ if (tab === "ecliptic") {
       themeReq
     );
 
+    if (revision !== tabDataRevisionRef.current) return;
     setCache((prev) => ({ ...prev, [tab]: svg }));
   };
 
@@ -1342,6 +1351,7 @@ const handleCalculate = async () => {
 
     if (seq !== computeSeqRef.current) return;
 
+    tabDataRevisionRef.current += 1;
     setThemePayload(fullData.data as ChartPayload);
     setTransitsPayload(null);
     setEclipticLayout(fullData.ecliptic_layout);
@@ -1410,53 +1420,53 @@ const handleCalculate = async () => {
           setError(null);
           setLoading(true);
           setIsVisualUpdating(true);
-setCache((prev) => {
-  const next: CacheState = {};
-
-  if (activeTab === "transits" && prev.transits) {
-    next.transits = prev.transits;
-  }
-
-  return next;
-});
-
-setEclipticLayout(null);
-
-if (activeTab !== "transits") {
-  setTransitsPayload(null);
-}
+          // Sur l’écliptique, garder le thème précédent jusqu’à réception
+          // des nouvelles données ET de leur géométrie.
+          if (activeTab !== "ecliptic") {
+            setCache((prev) => {
+              const next: CacheState = {};
+              if (activeTab === "transits" && prev.transits) {
+                next.transits = prev.transits;
+              }
+              return next;
+            });
+            setEclipticLayout(null);
+            if (activeTab !== "transits") {
+              setTransitsPayload(null);
+            }
+          }
 
           try {
             const themeReq = buildThemeRequestPayload(nextSubmitted);
 
-const themeJson = await getThemeJson(themeReq);
-const root = (themeJson as any)?.data ?? themeJson;
-
-if (seq !== computeSeqRef.current) return;
-
-setThemePayload(root as ChartPayload);
-
-            if (spinPreviewActiveRef.current && activeTab === "ecliptic") {
-              const layout = await getEclipticLayout(themeReq);
-
+            if (activeTab === "ecliptic") {
+              const result = await getThemeInteractive(themeReq);
               if (seq !== computeSeqRef.current) return;
 
+              // Un résultat cohérent pour les détails, le dessin et la date.
+              // Les autres onglets seront rechargés pour ce nouveau thème.
+              tabDataRevisionRef.current += 1;
+              setThemePayload(result.data as ChartPayload);
+              setEclipticLayout(result.ecliptic_layout);
+              setTransitsPayload(null);
+              setCache({ ecliptic: "__ECLIPTIC_LAYOUT_READY__" });
               setSubmittedForm(nextSubmitted);
-              setEclipticLayout(layout);
-            } else if (spinPreviewActiveRef.current && activeTab === "transits") {
-              await loadTab("transits", nextSubmitted, true);
-
-              if (seq !== computeSeqRef.current) return;
-
-              setSubmittedForm(nextSubmitted);
-              setSelectedOrigin("transits");
             } else {
-await loadTab(activeTab, nextSubmitted, true);
+              const themeJson = await getThemeJson(themeReq);
+              const root = (themeJson as any)?.data ?? themeJson;
+              if (seq !== computeSeqRef.current) return;
+              setThemePayload(root as ChartPayload);
 
-if (seq !== computeSeqRef.current) return;
-
-setSubmittedForm(nextSubmitted);
-
+              if (spinPreviewActiveRef.current && activeTab === "transits") {
+                await loadTab("transits", nextSubmitted, true);
+                if (seq !== computeSeqRef.current) return;
+                setSubmittedForm(nextSubmitted);
+                setSelectedOrigin("transits");
+              } else {
+                await loadTab(activeTab, nextSubmitted, true);
+                if (seq !== computeSeqRef.current) return;
+                setSubmittedForm(nextSubmitted);
+              }
             }
           } catch (err) {
             setError(err instanceof Error ? err.message : "Erreur inconnue");
