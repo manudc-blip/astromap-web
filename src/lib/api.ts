@@ -33,6 +33,8 @@ export type ThemeFullPayload = {
   interpretation_html: string;
 };
 
+export type ThemeInteractivePayload = Pick<ThemeFullPayload, "data" | "ecliptic_layout">;
+
 const API_BASE = (import.meta.env.VITE_ASTROMAP_API_BASE || "http://localhost:8000").replace(/\/+$/, "");
 
 const apiMemoryCache = new Map<string, Promise<string>>();
@@ -45,6 +47,7 @@ function isCacheableApiCall(path: string, init?: RequestInit) {
   return [
     "/theme",
     "/theme/full",
+    "/theme/interactive",
     "/theme/svg",
     "/theme/ecliptic-layout",
     "/theme/domitude-svg",
@@ -244,6 +247,13 @@ export async function searchCities(q: string, lang: "fr" | "en"): Promise<CitySe
 
 export async function getThemeJson(payload: ThemeRequestPayload) {
   return apiJson<ThemeResponsePayload>("/theme", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getThemeInteractive(payload: ThemeRequestPayload) {
+  return apiJson<ThemeInteractivePayload>("/theme/interactive", {
     method: "POST",
     body: JSON.stringify(payload),
   });
