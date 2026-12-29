@@ -35,6 +35,7 @@ import {
 import {
   getThemeJson,
   getThemeInteractive,
+  getThemeDomitudeInteractive,
   getThemeFull,
   getTransitsJson,
   getSvgForTab,
@@ -1694,9 +1695,9 @@ const handleCalculate = async () => {
           setError(null);
           setLoading(true);
           setIsVisualUpdating(true);
-          // Sur l’écliptique, garder le thème précédent jusqu’à réception
-          // des nouvelles données ET de leur géométrie.
-          if (activeTab !== "ecliptic") {
+          // Sur l’écliptique et la domitude, garder le thème précédent
+          // jusqu’à réception des nouvelles données ET de leur dessin.
+          if (activeTab !== "ecliptic" && activeTab !== "domitude") {
             setCache((prev) => {
               const next: CacheState = {};
               if (activeTab === "transits" && prev.transits) {
@@ -1724,6 +1725,18 @@ const handleCalculate = async () => {
               setEclipticLayout(result.ecliptic_layout);
               setTransitsPayload(null);
               setCache({ ecliptic: "__ECLIPTIC_LAYOUT_READY__" });
+              setSubmittedForm(nextSubmitted);
+            } else if (activeTab === "domitude") {
+              const result = await getThemeDomitudeInteractive(themeReq);
+              if (seq !== computeSeqRef.current) return;
+
+              // Le SVG et le panneau Détails évoluent avec le même thème.
+              // Invalider les autres onglets pour éviter les données périmées.
+              tabDataRevisionRef.current += 1;
+              setThemePayload(result.data as ChartPayload);
+              setEclipticLayout(null);
+              setTransitsPayload(null);
+              setCache({ domitude: result.domitude_svg });
               setSubmittedForm(nextSubmitted);
             } else {
               const themeJson = await getThemeJson(themeReq);
