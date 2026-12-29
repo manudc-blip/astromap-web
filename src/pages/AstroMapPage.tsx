@@ -37,10 +37,9 @@ import {
   getThemeInteractive,
   getThemeDomitudeInteractive,
   getThemeFull,
-  getTransitsJson,
+  getTransitsInteractive,
   getSvgForTab,
   getInterpretationHtml,
-  getTransitsSvg,
   getEclipticLayout,
   searchCities,
   type EclipticLayoutPayload,
@@ -1561,17 +1560,11 @@ const mapped: CitySuggestion[] = results
 if (tab === "transits") {
   const transitReq = buildTransitsRequestPayload(currentForm);
 
-  const [svg, json] = await Promise.all([
-    getTransitsSvg(transitReq),
-    getTransitsJson(transitReq),
-  ]);
+  const result = await getTransitsInteractive(transitReq);
   if (revision !== tabDataRevisionRef.current) return;
 
-  const root = (json as any)?.data ?? (json as any);
-  const transitPart = root?.transit ?? root;
-
-  setCache((prev) => ({ ...prev, transits: svg }));
-  setTransitsPayload(transitPart as ChartPayload);
+  setCache((prev) => ({ ...prev, transits: result.transits_svg }));
+  setTransitsPayload(result.transit as ChartPayload);
 
   return;
 }
@@ -1695,20 +1688,12 @@ const handleCalculate = async () => {
           setError(null);
           setLoading(true);
           setIsVisualUpdating(true);
-          // Sur l’écliptique et la domitude, garder le thème précédent
-          // jusqu’à réception des nouvelles données ET de leur dessin.
-          if (activeTab !== "ecliptic" && activeTab !== "domitude") {
-            setCache((prev) => {
-              const next: CacheState = {};
-              if (activeTab === "transits" && prev.transits) {
-                next.transits = prev.transits;
-              }
-              return next;
-            });
+          // Garder les roues précédentes et leurs détails jusqu'à la
+          // réception d'un résultat cohérent pour la nouvelle date.
+          if (activeTab !== "ecliptic" && activeTab !== "domitude" && activeTab !== "transits") {
+            setCache({});
             setEclipticLayout(null);
-            if (activeTab !== "transits") {
-              setTransitsPayload(null);
-            }
+            setTransitsPayload(null);
           }
 
           try {
@@ -1738,22 +1723,29 @@ const handleCalculate = async () => {
               setTransitsPayload(null);
               setCache({ domitude: result.domitude_svg });
               setSubmittedForm(nextSubmitted);
+            } else if (activeTab === "transits") {
+              const transitReq = buildTransitsRequestPayload(nextSubmitted);
+              const result = await getTransitsInteractive(transitReq);
+              if (seq !== computeSeqRef.current) return;
+
+              tabDataRevisionRef.current += 1;
+              setThemePayload(result.data as ChartPayload);
+              setTransitsPayload(result.transit as ChartPayload);
+              setEclipticLayout(null);
+              setCache({ transits: result.transits_svg });
+              setSubmittedForm(nextSubmitted);
+              if (spinPreviewActiveRef.current) {
+                setSelectedOrigin("transits");
+              }
             } else {
               const themeJson = await getThemeJson(themeReq);
               const root = (themeJson as any)?.data ?? themeJson;
               if (seq !== computeSeqRef.current) return;
               setThemePayload(root as ChartPayload);
 
-              if (spinPreviewActiveRef.current && activeTab === "transits") {
-                await loadTab("transits", nextSubmitted, true);
-                if (seq !== computeSeqRef.current) return;
-                setSubmittedForm(nextSubmitted);
-                setSelectedOrigin("transits");
-              } else {
-                await loadTab(activeTab, nextSubmitted, true);
-                if (seq !== computeSeqRef.current) return;
-                setSubmittedForm(nextSubmitted);
-              }
+              await loadTab(activeTab, nextSubmitted, true);
+              if (seq !== computeSeqRef.current) return;
+              setSubmittedForm(nextSubmitted);
             }
           } catch (err) {
             setError(err instanceof Error ? err.message : "Erreur inconnue");
@@ -1819,13 +1811,19 @@ const isTransitDateChange =
     form.transitYear !== submittedForm.transitYear
   );
 
-const delay = spinPreviewActiveRef.current
-  ? 90
-  : isTransitDateChange
-    ? 800
-    : immediateAutoCalcRef.current
-      ? 0
-      : 600;
+const isTransitModeChange =
+  activeTab === "transits" &&
+  submittedForm.transitAspectMode !== form.transitAspectMode;
+
+const delay = isTransitModeChange
+  ? 0
+  : spinPreviewActiveRef.current
+    ? 90
+    : isTransitDateChange
+      ? 800
+      : immediateAutoCalcRef.current
+        ? 0
+        : 600;
 
     immediateAutoCalcRef.current = false;
 
@@ -1840,6 +1838,7 @@ const delay = spinPreviewActiveRef.current
       }
     };
   }, [
+    activeTab,
     autoCalcKey,
     submittedAutoCalcKey,
     submittedForm,
@@ -1852,26 +1851,15 @@ const delay = spinPreviewActiveRef.current
     setSelectedPlanet(null);
   }, [activeTab]);
 
+  // TN/TT passe maintenant par la même file de recalcul que les dates.
+  // Ne pas effacer prématurément le dessin ni modifier submittedForm :
+  // il doit toujours correspondre aux données effectivement affichées.
   useEffect(() => {
     if (activeTab !== "transits") return;
-    if (!submittedForm) return;
-    if (submittedForm.transitAspectMode === form.transitAspectMode) return;
-
-    setError(null);
     setSelectedPlanet(null);
     setSelectedOrigin("transits");
-    setTransitsPayload(null);
+  }, [activeTab, form.transitAspectMode]);
 
-    setCache((prev) => {
-      const next = { ...prev };
-      delete next.transits;
-      return next;
-    });
-
-    setSubmittedForm((prev) =>
-      prev ? { ...prev, transitAspectMode: form.transitAspectMode } : prev
-    );
-  }, [activeTab, form.transitAspectMode, submittedForm]);
 
 const handleReset = () => {
   if (trialMode) return;
