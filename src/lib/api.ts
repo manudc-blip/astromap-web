@@ -36,6 +36,12 @@ export type ThemeFullPayload = {
 export type ThemeInteractivePayload = Pick<ThemeFullPayload, "data" | "ecliptic_layout">;
 export type ThemeDomitudeInteractivePayload = Pick<ThemeFullPayload, "data" | "domitude_svg">;
 
+export type TransitsInteractivePayload = {
+  data: ThemeResponsePayload["data"];
+  transit: Record<string, unknown>;
+  transits_svg: string;
+};
+
 const API_BASE = (import.meta.env.VITE_ASTROMAP_API_BASE || "http://localhost:8000").replace(/\/+$/, "");
 
 // Les glyphes statiques sont des copies exactes des originaux de l’API.
@@ -201,6 +207,7 @@ function isCacheableApiCall(path: string, init?: RequestInit) {
     "/ret/svg",
     "/transits",
     "/transits/svg",
+    "/transits/interactive",
     "/aspects/svg",
     "/interpretation/html",
   ].includes(path);
@@ -436,6 +443,14 @@ export async function getEclipticLayout(payload: ThemeRequestPayload) {
     body: JSON.stringify(payload),
   });
   return localizeLayoutGlyphs(layout);
+}
+
+export async function getTransitsInteractive(payload: TransitsRequestPayload) {
+  const result = await apiJson<TransitsInteractivePayload>("/transits/interactive", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return { ...result, transits_svg: localizeSvgGlyphs(result.transits_svg) };
 }
 
 export async function getTransitsJson(payload: TransitsRequestPayload) {
