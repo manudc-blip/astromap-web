@@ -289,7 +289,8 @@ function resolveHouseInfo(payload: ChartPayload | null, planet: PlanetPayload) {
 function buildAspectLines(
   payload: ChartPayload | null,
   selectedPlanet: string,
-  language: UiLanguage
+  language: UiLanguage,
+  origin: DetailOrigin
 ) {
   const aspects = (payload?.aspects || []) as AspectPayload[];
   const tmp: { orbAbs: number; line: string }[] = [];
@@ -297,9 +298,17 @@ function buildAspectLines(
   for (const asp of aspects) {
     const p1 = asp.p1 || "";
     const p2 = asp.p2 || "";
-    if (p1 !== selectedPlanet && p2 !== selectedPlanet) continue;
+    // TN: the same planet name occurs in both charts. Match name AND side.
+    // Natal and TT aspects are untagged and keep their original behaviour.
+    const hasSides = asp.side1 != null || asp.side2 != null;
+    const selectedSide = origin === "transits" ? "T" : "N";
+    const matches1 =
+      p1 === selectedPlanet && (!hasSides || asp.side1 === selectedSide);
+    const matches2 =
+      p2 === selectedPlanet && (!hasSides || asp.side2 === selectedSide);
+    if (!matches1 && !matches2) continue;
 
-    const other = p1 === selectedPlanet ? p2 : p1;
+    const other = matches1 ? p2 : p1;
     const otherDisp = localizePlanetName(other, language);
     const label = aspectLabel(asp.type, language);
 
@@ -377,7 +386,7 @@ export function buildPlanetDetails(
   }
 
   // ===== Aspects =====
-  const aspectLines = buildAspectLines(payload, selectedPlanet, language);
+  const aspectLines = buildAspectLines(payload, selectedPlanet, language, origin);
   const aspects =
     aspectLines.length > 0
       ? aspectLines.join("\n")
