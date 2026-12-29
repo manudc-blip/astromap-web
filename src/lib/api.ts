@@ -34,6 +34,7 @@ export type ThemeFullPayload = {
 };
 
 export type ThemeInteractivePayload = Pick<ThemeFullPayload, "data" | "ecliptic_layout">;
+export type ThemeDomitudeInteractivePayload = Pick<ThemeFullPayload, "data" | "domitude_svg">;
 
 const API_BASE = (import.meta.env.VITE_ASTROMAP_API_BASE || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -193,6 +194,7 @@ function isCacheableApiCall(path: string, init?: RequestInit) {
     "/theme",
     "/theme/full",
     "/theme/interactive",
+    "/theme/domitude-interactive",
     "/theme/svg",
     "/theme/ecliptic-layout",
     "/theme/domitude-svg",
@@ -404,6 +406,15 @@ export async function getThemeInteractive(payload: ThemeRequestPayload) {
   });
   return { ...result, ecliptic_layout: localizeLayoutGlyphs(result.ecliptic_layout) };
 }
+
+export async function getThemeDomitudeInteractive(payload: ThemeRequestPayload) {
+  const result = await apiJson<ThemeDomitudeInteractivePayload>("/theme/domitude-interactive", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return { ...result, domitude_svg: localizeSvgGlyphs(result.domitude_svg) };
+}
+
 
 export async function getThemeFull(payload: ThemeRequestPayload) {
   const result = await apiJson<ThemeFullPayload>("/theme/full", {
