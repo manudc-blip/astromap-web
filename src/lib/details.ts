@@ -1,3 +1,4 @@
+import { localSign } from "./localDomitude.ts";
 import type {
   AspectPayload,
   ChartPayload,
@@ -226,28 +227,11 @@ function getRhythmSign(
   const lon = toFiniteNumber(lonRaw);
   if (decl === null || lon === null) return null;
 
-  try {
-    const EPS = 23.4392911;
-
-    let s = Math.sin((decl * Math.PI) / 180) / Math.sin((EPS * Math.PI) / 180);
-    s = Math.max(-1, Math.min(1, s));
-
-    let lam1 = (Math.asin(s) * 180) / Math.PI;
-    lam1 = norm360(lam1);
-    const lam2 = norm360(180 - lam1);
-
-    const angDist = (a: number, b: number) => {
-      const diff = Math.abs(a - b) % 360;
-      return diff <= 180 ? diff : 360 - diff;
-    };
-
-    const lam = angDist(norm360(lon), lam1) <= angDist(norm360(lon), lam2) ? lam1 : lam2;
-    const idx = Math.floor(lam / 30) % 12;
-
-    return (language === "en" ? EN_SIGNS : FR_SIGNS)[idx] || null;
-  } catch {
-    return null;
-  }
+  // Même fonction que le RET/HP et la domitude : aucun calcul parallèle.
+  const rhythm = localSign(decl, lon);
+  const idx = FR_SIGNS.indexOf(rhythm);
+  if (idx < 0) return null;
+  return (language === "en" ? EN_SIGNS : FR_SIGNS)[idx] || null;
 }
 
 function resolveHouseInfo(payload: ChartPayload | null, planet: PlanetPayload) {
