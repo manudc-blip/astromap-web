@@ -35,7 +35,6 @@ import {
 import {
   getThemeJson,
   getThemeInteractive,
-  getThemeDomitudeInteractive,
   getThemeFull,
   getTransitsInteractive,
   getSvgForTab,
@@ -53,6 +52,7 @@ import {
 
 import { buildPlanetDetails, getPlanetNames } from "../lib/details";
 import { tryLocalAspectsSvg } from "../lib/localAspects";
+import { tryLocalDomitudeSvg } from "../lib/localDomitude";
 import type {
   AstroFormState,
   ChartPayload,
@@ -1101,6 +1101,11 @@ function AstroMapLoader({ isEn }: { isEn: boolean }) {
     if (!snapshot || !sameNatalInputs(snapshot.form, currentForm)) return null;
     return tryLocalAspectsSvg(snapshot.data, currentForm.language);
   };
+  const localDomitudeForForm = (currentForm: AstroFormState) => {
+    const snapshot = localThemeSnapshotRef.current;
+    if (!snapshot || !sameNatalInputs(snapshot.form, currentForm)) return null;
+    return tryLocalDomitudeSvg(snapshot.data, currentForm.language);
+  };
   const [eclipticLayout, setEclipticLayout] =
     useState<EclipticLayoutPayload | null>(null);
   const [transitsPayload, setTransitsPayload] = useState<ChartPayload | null>(null);
@@ -1632,7 +1637,8 @@ if (tab === "ecliptic") {
 
     // Les positions autorisées sont déjà disponibles : calcul et SVG locaux.
     // Si la comparaison avec Python échoue, retour automatique à l'API.
-    const localSvg = tab === "aspects" ? localAspectsForForm(currentForm) : null;
+    const localSvg = tab === "aspects" ? localAspectsForForm(currentForm)
+      : tab === "domitude" ? localDomitudeForForm(currentForm) : null;
     const svg = localSvg ?? await getSvgForTab(
       tab as Exclude<TabKey, "interpretation" | "transits">,
       themeReq
@@ -1702,7 +1708,7 @@ const handleCalculate = async () => {
     setCache((prev) => ({
       ...(keepTransits && prev.transits ? { transits: prev.transits } : {}),
       ecliptic: "__ECLIPTIC_LAYOUT_READY__",
-      domitude: fullData.domitude_svg,
+      domitude: tryLocalDomitudeSvg(fullData.data, form.language) ?? fullData.domitude_svg,
       ret: fullData.ret_svg,
       aspects: tryLocalAspectsSvg(fullData.data, form.language) ?? fullData.aspects_svg,
       interpretation: fullData.interpretation_html,
@@ -1813,25 +1819,16 @@ const handleCalculate = async () => {
               setTransitsPayload(null);
               setCache({ ecliptic: "__ECLIPTIC_LAYOUT_READY__" });
               commitSubmittedForm(nextSubmitted);
-            } else if (activeTab === "domitude") {
-              const result = await getThemeDomitudeInteractive(themeReq);
-              if (seq !== computeSeqRef.current) continue;
-
-              tabDataRevisionRef.current += 1;
-              transitDataRevisionRef.current += 1;
-              commitThemePayload(result.data as ChartPayload, nextSubmitted);
-              setEclipticLayout(null);
-              setTransitsPayload(null);
-              setCache({ domitude: result.domitude_svg });
-              commitSubmittedForm(nextSubmitted);
             } else {
-              // RET, Aspects et Interprétation : publier ensemble le thème et le dessin.
+              // Domitude, RET, Aspects et Interprétation : publier ensemble le thème et le dessin.
               const themeJson = await getThemeJson(themeReq);
               if (seq !== computeSeqRef.current) continue;
               const natalData = ((themeJson as any)?.data ?? themeJson) as ChartPayload;
               const localSvg = activeTab === "aspects"
                 ? tryLocalAspectsSvg(natalData, nextSubmitted.language)
-                : null;
+                : activeTab === "domitude"
+                  ? tryLocalDomitudeSvg(natalData, nextSubmitted.language)
+                  : null;
               const content = activeTab === "interpretation"
                 ? await getInterpretationHtml(themeReq)
                 : localSvg ?? await getSvgForTab(activeTab, themeReq);
