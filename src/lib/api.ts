@@ -1,3 +1,4 @@
+import { tryLocalTransitsSvg } from "./localTransits";
 import type {
   CitySearchItem,
   ThemeRequestPayload,
@@ -445,12 +446,34 @@ export async function getEclipticLayout(payload: ThemeRequestPayload) {
   return localizeLayoutGlyphs(layout);
 }
 
-export async function getTransitsInteractive(payload: TransitsRequestPayload) {
-  const result = await apiJson<TransitsInteractivePayload>("/transits/interactive", {
+type TransitsLocalPayload = Omit<TransitsInteractivePayload, "transits_svg"> & {
+  transits_svg?: string;
+  transit_local_reference?: unknown;
+  render_natal?: Record<string, unknown>;
+};
+
+export async function getTransitsInteractive(payload: TransitsRequestPayload): Promise<TransitsInteractivePayload> {
+  // 4C4 : le serveur envoie les mêmes données astronomiques, sans le SVG
+  // si le client demande le nouveau contrat. Ancien serveur compatible.
+  const result = await apiJson<TransitsLocalPayload>("/transits/interactive", {
+    method: "POST",
+    body: JSON.stringify({ ...payload, local_render: true }),
+  });
+  if (typeof result.transits_svg === "string") {
+    return { data: result.data, transit: result.transit, transits_svg: localizeSvgGlyphs(result.transits_svg) };
+  }
+  const lang = String(payload.settings.language || "fr").toLowerCase().startsWith("en") ? "en" : "fr";
+  const mode = payload.aspect_mode === "TT" ? "TT" : "TN";
+  const local = tryLocalTransitsSvg(result.data, result.transit, result.transit_local_reference, lang, mode, result.render_natal);
+  if (local) return { data: result.data, transit: result.transit, transits_svg: local };
+
+  // Toute divergence de géométrie, d'aspect ou de données utilise
+  // le contrat original. Le serveur réutilise ses caches de calcul.
+  const fallback = await apiJson<TransitsInteractivePayload>("/transits/interactive", {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  return { ...result, transits_svg: localizeSvgGlyphs(result.transits_svg) };
+  return { ...fallback, transits_svg: localizeSvgGlyphs(fallback.transits_svg) };
 }
 
 export async function getTransitsJson(payload: TransitsRequestPayload) {
