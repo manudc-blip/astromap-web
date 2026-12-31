@@ -53,6 +53,7 @@ import {
 import { buildPlanetDetails, getPlanetNames } from "../lib/details";
 import { tryLocalAspectsSvg } from "../lib/localAspects";
 import { tryLocalDomitudeSvg } from "../lib/localDomitude";
+import { tryLocalRetSvg } from "../lib/localRet";
 import type {
   AstroFormState,
   ChartPayload,
@@ -1106,6 +1107,11 @@ function AstroMapLoader({ isEn }: { isEn: boolean }) {
     if (!snapshot || !sameNatalInputs(snapshot.form, currentForm)) return null;
     return tryLocalDomitudeSvg(snapshot.data, currentForm.language);
   };
+  const localRetForForm = (currentForm: AstroFormState) => {
+    const snapshot = localThemeSnapshotRef.current;
+    if (!snapshot || !sameNatalInputs(snapshot.form, currentForm)) return null;
+    return tryLocalRetSvg(snapshot.data, currentForm.language);
+  };
   const [eclipticLayout, setEclipticLayout] =
     useState<EclipticLayoutPayload | null>(null);
   const [transitsPayload, setTransitsPayload] = useState<ChartPayload | null>(null);
@@ -1638,7 +1644,8 @@ if (tab === "ecliptic") {
     // Les positions autorisées sont déjà disponibles : calcul et SVG locaux.
     // Si la comparaison avec Python échoue, retour automatique à l'API.
     const localSvg = tab === "aspects" ? localAspectsForForm(currentForm)
-      : tab === "domitude" ? localDomitudeForForm(currentForm) : null;
+      : tab === "domitude" ? localDomitudeForForm(currentForm)
+      : tab === "ret" ? localRetForForm(currentForm) : null;
     const svg = localSvg ?? await getSvgForTab(
       tab as Exclude<TabKey, "interpretation" | "transits">,
       themeReq
@@ -1709,7 +1716,7 @@ const handleCalculate = async () => {
       ...(keepTransits && prev.transits ? { transits: prev.transits } : {}),
       ecliptic: "__ECLIPTIC_LAYOUT_READY__",
       domitude: tryLocalDomitudeSvg(fullData.data, form.language) ?? fullData.domitude_svg,
-      ret: fullData.ret_svg,
+      ret: tryLocalRetSvg(fullData.data, form.language) ?? fullData.ret_svg,
       aspects: tryLocalAspectsSvg(fullData.data, form.language) ?? fullData.aspects_svg,
       interpretation: fullData.interpretation_html,
     }));
@@ -1828,7 +1835,9 @@ const handleCalculate = async () => {
                 ? tryLocalAspectsSvg(natalData, nextSubmitted.language)
                 : activeTab === "domitude"
                   ? tryLocalDomitudeSvg(natalData, nextSubmitted.language)
-                  : null;
+                  : activeTab === "ret"
+                    ? tryLocalRetSvg(natalData, nextSubmitted.language)
+                    : null;
               const content = activeTab === "interpretation"
                 ? await getInterpretationHtml(themeReq)
                 : localSvg ?? await getSvgForTab(activeTab, themeReq);
@@ -2052,7 +2061,10 @@ const handleReset = () => {
 
     const retPromise = cache.ret
       ? Promise.resolve(cache.ret)
-      : getSvgForTab("ret", themeReq);
+      : (() => {
+          const svg = localRetForForm(submittedForm);
+          return svg ? Promise.resolve(svg) : getSvgForTab("ret", themeReq);
+        })();
 
     const aspectsPromise = cache.aspects
       ? Promise.resolve(cache.aspects)
