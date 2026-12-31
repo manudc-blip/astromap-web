@@ -52,6 +52,7 @@ import {
 } from "../lib/dn";
 
 import { buildPlanetDetails, getPlanetNames } from "../lib/details";
+import { tryLocalAspectsSvg } from "../lib/localAspects";
 import type {
   AstroFormState,
   ChartPayload,
@@ -1088,6 +1089,18 @@ function AstroMapLoader({ isEn }: { isEn: boolean }) {
   const [activeTab, setActiveTab] = useState<TabKey>("ecliptic");
   const [cache, setCache] = useState<CacheState>({});
   const [themePayload, setThemePayload] = useState<ChartPayload | null>(null);
+  // Phase 4A : associer strictement le thème autorisé à ses paramètres natals.
+  // Une fermeture React ancienne ne peut donc pas réutiliser un autre thème.
+  const localThemeSnapshotRef = useRef<{ data: ChartPayload; form: AstroFormState } | null>(null);
+  const commitThemePayload = (data: ChartPayload, currentForm: AstroFormState) => {
+    localThemeSnapshotRef.current = { data, form: { ...currentForm } };
+    setThemePayload(data);
+  };
+  const localAspectsForForm = (currentForm: AstroFormState) => {
+    const snapshot = localThemeSnapshotRef.current;
+    if (!snapshot || !sameNatalInputs(snapshot.form, currentForm)) return null;
+    return tryLocalAspectsSvg(snapshot.data, currentForm.language);
+  };
   const [eclipticLayout, setEclipticLayout] =
     useState<EclipticLayoutPayload | null>(null);
   const [transitsPayload, setTransitsPayload] = useState<ChartPayload | null>(null);
@@ -1617,7 +1630,10 @@ if (tab === "ecliptic") {
   return;
 }
 
-    const svg = await getSvgForTab(
+    // Les positions autorisées sont déjà disponibles : calcul et SVG locaux.
+    // Si la comparaison avec Python échoue, retour automatique à l'API.
+    const localSvg = tab === "aspects" ? localAspectsForForm(currentForm) : null;
+    const svg = localSvg ?? await getSvgForTab(
       tab as Exclude<TabKey, "interpretation" | "transits">,
       themeReq
     );
@@ -1681,14 +1697,14 @@ const handleCalculate = async () => {
       setTransitsPayload(null);
     }
     tabDataRevisionRef.current += 1;
-    setThemePayload(fullData.data as ChartPayload);
+    commitThemePayload(fullData.data as ChartPayload, form);
     setEclipticLayout(fullData.ecliptic_layout);
     setCache((prev) => ({
       ...(keepTransits && prev.transits ? { transits: prev.transits } : {}),
       ecliptic: "__ECLIPTIC_LAYOUT_READY__",
       domitude: fullData.domitude_svg,
       ret: fullData.ret_svg,
-      aspects: fullData.aspects_svg,
+      aspects: tryLocalAspectsSvg(fullData.data, form.language) ?? fullData.aspects_svg,
       interpretation: fullData.interpretation_html,
     }));
     setSelectedPlanet(null);
@@ -1777,7 +1793,7 @@ const handleCalculate = async () => {
                 setCache((prev) => ({ ...prev, transits: result.transits_svg }));
               } else {
                 tabDataRevisionRef.current += 1;
-                setThemePayload(result.data as ChartPayload);
+                commitThemePayload(result.data as ChartPayload, nextSubmitted);
                 setEclipticLayout(null);
                 setCache({ transits: result.transits_svg });
               }
@@ -1792,7 +1808,7 @@ const handleCalculate = async () => {
 
               tabDataRevisionRef.current += 1;
               transitDataRevisionRef.current += 1;
-              setThemePayload(result.data as ChartPayload);
+              commitThemePayload(result.data as ChartPayload, nextSubmitted);
               setEclipticLayout(result.ecliptic_layout);
               setTransitsPayload(null);
               setCache({ ecliptic: "__ECLIPTIC_LAYOUT_READY__" });
@@ -1803,7 +1819,7 @@ const handleCalculate = async () => {
 
               tabDataRevisionRef.current += 1;
               transitDataRevisionRef.current += 1;
-              setThemePayload(result.data as ChartPayload);
+              commitThemePayload(result.data as ChartPayload, nextSubmitted);
               setEclipticLayout(null);
               setTransitsPayload(null);
               setCache({ domitude: result.domitude_svg });
@@ -1812,14 +1828,18 @@ const handleCalculate = async () => {
               // RET, Aspects et Interprétation : publier ensemble le thème et le dessin.
               const themeJson = await getThemeJson(themeReq);
               if (seq !== computeSeqRef.current) continue;
+              const natalData = ((themeJson as any)?.data ?? themeJson) as ChartPayload;
+              const localSvg = activeTab === "aspects"
+                ? tryLocalAspectsSvg(natalData, nextSubmitted.language)
+                : null;
               const content = activeTab === "interpretation"
                 ? await getInterpretationHtml(themeReq)
-                : await getSvgForTab(activeTab, themeReq);
+                : localSvg ?? await getSvgForTab(activeTab, themeReq);
               if (seq !== computeSeqRef.current) continue;
 
               tabDataRevisionRef.current += 1;
               transitDataRevisionRef.current += 1;
-              setThemePayload(((themeJson as any)?.data ?? themeJson) as ChartPayload);
+              commitThemePayload(natalData, nextSubmitted);
               setEclipticLayout(null);
               setTransitsPayload(null);
               setCache({ [activeTab]: content });
@@ -1960,6 +1980,7 @@ const handleReset = () => {
   pendingAutoComputeFormRef.current = null;
   setForm(resetForm);
   commitSubmittedForm(null);
+  localThemeSnapshotRef.current = null;
   setThemePayload(null);
   setEclipticLayout(null);
   setTransitsPayload(null);
@@ -2038,7 +2059,10 @@ const handleReset = () => {
 
     const aspectsPromise = cache.aspects
       ? Promise.resolve(cache.aspects)
-      : getSvgForTab("aspects", themeReq);
+      : (() => {
+          const svg = localAspectsForForm(submittedForm);
+          return svg ? Promise.resolve(svg) : getSvgForTab("aspects", themeReq);
+        })();
 
     const [interpretation, ecliptic, ret, aspects] = await Promise.all([
       interpretationPromise,
