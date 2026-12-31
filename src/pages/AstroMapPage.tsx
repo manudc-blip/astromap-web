@@ -34,7 +34,6 @@ import {
 } from "../lib/datetime";
 import {
   getThemeJson,
-  getThemeInteractive,
   getThemeFull,
   getTransitsInteractive,
   getSvgForTab,
@@ -54,6 +53,7 @@ import { buildPlanetDetails, getPlanetNames } from "../lib/details";
 import { tryLocalAspectsSvg } from "../lib/localAspects";
 import { tryLocalDomitudeSvg } from "../lib/localDomitude";
 import { tryLocalRetSvg } from "../lib/localRet";
+import { tryLocalEclipticLayout } from "../lib/localEcliptic";
 import type {
   AstroFormState,
   ChartPayload,
@@ -1112,6 +1112,11 @@ function AstroMapLoader({ isEn }: { isEn: boolean }) {
     if (!snapshot || !sameNatalInputs(snapshot.form, currentForm)) return null;
     return tryLocalRetSvg(snapshot.data, currentForm.language);
   };
+  const localEclipticForForm = (currentForm: AstroFormState) => {
+    const snapshot = localThemeSnapshotRef.current;
+    if (!snapshot || !sameNatalInputs(snapshot.form, currentForm)) return null;
+    return tryLocalEclipticLayout(snapshot.data, currentForm.language);
+  };
   const [eclipticLayout, setEclipticLayout] =
     useState<EclipticLayoutPayload | null>(null);
   const [transitsPayload, setTransitsPayload] = useState<ChartPayload | null>(null);
@@ -1628,7 +1633,7 @@ if (tab === "transits") {
 }
 
 if (tab === "ecliptic") {
-  const layout = await getEclipticLayout(themeReq);
+  const layout = localEclipticForForm(currentForm) ?? await getEclipticLayout(themeReq);
   if (revision !== tabDataRevisionRef.current) return;
 
   setEclipticLayout(layout);
@@ -1711,7 +1716,7 @@ const handleCalculate = async () => {
     }
     tabDataRevisionRef.current += 1;
     commitThemePayload(fullData.data as ChartPayload, form);
-    setEclipticLayout(fullData.ecliptic_layout);
+    setEclipticLayout(tryLocalEclipticLayout(fullData.data, form.language) ?? fullData.ecliptic_layout);
     setCache((prev) => ({
       ...(keepTransits && prev.transits ? { transits: prev.transits } : {}),
       ecliptic: "__ECLIPTIC_LAYOUT_READY__",
@@ -1816,13 +1821,19 @@ const handleCalculate = async () => {
                 setSelectedOrigin("transits");
               }
             } else if (activeTab === "ecliptic") {
-              const result = await getThemeInteractive(themeReq);
+              // 4C3 : la réponse /theme suffit pour reconstruire le layout.
+              // Si l'empreinte Python diffère, demander le layout historique.
+              const themeJson = await getThemeJson(themeReq);
+              if (seq !== computeSeqRef.current) continue;
+              const natalData = ((themeJson as any)?.data ?? themeJson) as ChartPayload;
+              const layout = tryLocalEclipticLayout(natalData, nextSubmitted.language)
+                ?? await getEclipticLayout(themeReq);
               if (seq !== computeSeqRef.current) continue;
 
               tabDataRevisionRef.current += 1;
               transitDataRevisionRef.current += 1;
-              commitThemePayload(result.data as ChartPayload, nextSubmitted);
-              setEclipticLayout(result.ecliptic_layout);
+              commitThemePayload(natalData, nextSubmitted);
+              setEclipticLayout(layout);
               setTransitsPayload(null);
               setCache({ ecliptic: "__ECLIPTIC_LAYOUT_READY__" });
               commitSubmittedForm(nextSubmitted);
