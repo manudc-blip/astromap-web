@@ -67,7 +67,7 @@ function aspectStyle(t:string):[string,string|null,number]{
 function aspectLine(a:XY,b:XY,color:string,width:number,dash:string|null,linecap='round'):string{
   return `<line x1="${fmt(a[0])}" y1="${fmt(a[1])}" x2="${fmt(b[0])}" y2="${fmt(b[1])}" stroke="${color}" stroke-width="${width}" stroke-linecap="${linecap}"${dash?' stroke-dasharray="'+dash+'"':''} class="aspect-line" />`;
 }
-export function buildLocalEcliptic(data:Row,language:'fr'|'en'){
+export function buildLocalEcliptic(data:Row,language:'fr'|'en',width=1200,height=900){
   if(!Array.isArray(data.planets)||data.planets.length!==10||!rec(data.axes)||
      !Array.isArray(data.houses)||data.houses.length!==12||!Array.isArray(data.aspects))throw Error('Thème incomplet');
   const rawAxes=data.axes;
@@ -76,7 +76,7 @@ export function buildLocalEcliptic(data:Row,language:'fr'|'en'){
   if(as===null||mc===null)throw Error('Axes manquants');
   const raw_axes={AS:as,DS:axisValue(rawAxes,'DS','Desc','Descendant')??mod(as+180),MC:mc,FC:axisValue(rawAxes,'FC','IC','Imum Coeli','Nadir')??mod(mc+180)};
   const toScreen=(lon:number)=>mod(lon-as+180);
-  const width=1200,height=900,size=Math.trunc((Math.min(width,height)-60)*.80),cx=width/2,cy=height/2;
+  const size=Math.trunc((Math.min(width,height)-60)*.80),cx=width/2,cy=height/2;
   const outer=size*.36,inner=size*.23,aspect=inner;
   const pxSign=Math.trunc(size*.048),pxPlanet=Math.trunc(size*.055),pxAxis=Math.trunc(size*.050);
   const planet=outer+Math.max(Math.trunc(size*.030),Math.trunc(pxPlanet*1.55)),signR=.5*(inner+outer);
