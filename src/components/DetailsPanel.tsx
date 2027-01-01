@@ -133,7 +133,7 @@ export function DetailsPanel({
                     .split("\n")
                     .map((line, index) => (
                       <React.Fragment key={index}>
-                        <span className={line.trim().startsWith("(rythme") ? "gm-details-indent" : ""}>
+                        <span className={(line.trim().startsWith("(rythme") || line.trim().endsWith(" rhythm)")) ? "gm-details-indent" : ""}>
                           {line}
                         </span>
                         {index < details.ephemeris!.split("\n").length - 1 ? "\n" : null}
